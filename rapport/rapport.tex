@@ -120,7 +120,27 @@ D'un point de vue structurel, un AG répartit déjà ses enfants entre plusieurs
 
 
 \section{Partie C : implémentation}
-TODO
+Tout le code est écrit en Python~3 avec NumPy, en ajoutant seulement Matplotlib pour sortir les figures dans \texttt{analyse.py} et SciPy dans les tests unitaires pour vérifier que notre test de Wilcoxon codé en NumPy donne les mêmes résultats.
+
+\begin{center}\small
+\begin{tabular}{>{\ttfamily}lp{12.2cm}}\toprule
+ag.py & algorithme de base : AG $(\mu+\lambda)$ générique, un opérateur tiré par enfant\\
+jeu.py & composant « théorie des jeux » : dynamique du réplicateur, et références Uniforme, PM, AP, opérateur seul\\
+problemes.py & fonctions continues et TSP (lecture TSPLIB, distances EUC\_2D)\\
+operateurs.py & les dix opérateurs de variation\\
+stats.py & test de Wilcoxon-Mann-Whitney, taille d'effet $A_{12}$, ERT\\
+experiences.py & plan d'expériences et exécution parallèle des campagnes\\
+analyse.py & tableaux, tests statistiques et figures\\
+tests.py & 11 tests unitaires\\\bottomrule
+\end{tabular}
+\end{center}
+
+Toutes les politiques partagent la même interface (\texttt{probs} et \texttt{update(ops, récompenses)}) et la même attribution de crédit, si bien que seule la formule de mise à jour change et qu'on isole vraiment l'effet du modèle de jeu. Côté calcul, les opérateurs continus sont vectorisés sur toute la génération, alors que les permutations passent enfant par enfant et que le 2-opt glouton teste les $n$ inversions partant d'une arête aléatoire en $O(n)$ via un calcul incrémental du gain.
+
+Les graines aléatoires sont fixées avec des nombres aléatoires communs pour pouvoir tout reproduire. Pour une exécution $r$ donnée d'un problème, chaque configuration reçoit exactement la même graine et démarre depuis la même population initiale, ce qui évite du bruit inutile entre variantes. Après la dernière mise au propre du code, on a relancé plusieurs runs pour vérifier que les valeurs enregistrées retombaient au chiffre près. Les tests unitaires vérifient quant à eux les permutations, les bornes, la somme à 1, le plancher, le point fixe du réplicateur et l'accord avec SciPy.
+
+Pour tout relancer de zéro, on exécute \texttt{python experiences.py all} (environ 5 minutes sur 12 cœurs) puis \texttt{python analyse.py}.
+
 
 \section{Partie E : expérimentation}
 TODO
