@@ -143,7 +143,60 @@ Pour tout relancer de zéro, on exécute \texttt{python experiences.py all} (env
 
 
 \section{Partie E : expérimentation}
-TODO
+
+\subsection{Protocole}
+\paragraph{Problèmes.} On teste deux familles de problèmes. En continu, on prend Sphere, Rastrigin, Rosenbrock et Ackley en dimension 30 sur leurs domaines habituels, toutes d'optimum nul pour garder des repères simples à lire. Côté combinatoire, on retient cinq instances TSPLIB (Reinelt, 1991) de 51 à 100 villes (eil51, berlin52, st70, eil76 et kroA100) avec les distances EUC\_2D arrondies.
+
+\paragraph{Configurations.} On compare neuf configurations en tout : l'AG uniforme comme base classique, PM, AP, la dynamique du réplicateur (RD) et les cinq AG limités à un seul opérateur afin de voir si l'adaptation bat un choix fixe. PM, AP et RD gardent $\alpha=0{,}3$ et $p_{\min}=0{,}02$, avec $\beta=0{,}3$ pour AP et RD. Le budget vaut 50 individus sur 1000 générations (50\,000 évaluations) en continu, et 100 individus sur 1000 générations (100\,000 évaluations) sur le TSP, avec 30 runs par instance (2\,430 en tout, plus 3\,600 pour la sensibilité).
+
+\paragraph{Mesures.} Pour chaque configuration, on relève le minimum, la moyenne et l'écart-type de la valeur finale ($f$ en continu, écart en \% à l'optimum sur le TSP), ainsi que le taux de succès, la vitesse et le temps de calcul. Un run réussit dès qu'il passe sous un seuil fixé à l'avance. En continu, ce seuil est la médiane de 5 runs pilotes de l'AG uniforme lancés sur des graines à part : $10^{-4}$ sur Sphere, 1 sur Rastrigin, 26 sur Rosenbrock et $0{,}05$ sur Ackley. Sur le TSP, on fixe le seuil à 3\,\%, ce qui fait réussir l'AG uniforme environ une fois sur deux sans regarder RD. Pour la vitesse, on trace les courbes de convergence et on calcule l'ERT (\emph{expected running time}) de COCO (Hansen et al., 2021), soit les évaluations totales divisées par le nombre de succès.
+
+\paragraph{Test statistique.} Comme les 30 exécutions d'une configuration sont indépendantes, on applique le test bilatéral de Wilcoxon-Mann-Whitney (Wilcoxon, 1945 ; Mann et Whitney, 1947) au seuil de 5\,\%, comme le conseillent Derrac et al. (2011). On ajoute la taille d'effet $A_{12}$ de Vargha et Delaney (2000), probabilité que RD batte la référence, où $0{,}5$ correspond à l'absence d'effet. Avec 9 problèmes et 3 références, une ou deux différences peuvent sortir significatives par simple hasard, donc même sans correction multiple on reste prudent dans l'interprétation.
+
+\subsection{Résultats en fin de budget}
+Le tableau~\ref{tab:main} regroupe les scores finaux et le tableau~\ref{tab:wil} donne les tests statistiques de RD contre chaque référence.
+
+\begin{table}[H]\centering\scriptsize
+\tab{main.tex}
+\caption{Performances finales sur 30 exécutions (valeur de $f$ en continu, écart à l'optimum en \% pour le TSP). La meilleure moyenne de chaque problème est en gras. ERT en milliers d'évaluations, « -- » si aucun succès.}\label{tab:main}
+\end{table}
+
+\begin{table}[H]\centering\scriptsize
+\tab{wilcoxon.tex}
+\caption{Test de Wilcoxon-Mann-Whitney de RD contre chaque référence sur les valeurs finales : $+$ RD significativement meilleur, $-$ significativement moins bon, $=$ pas de différence significative au seuil de 5\,\%. Entre parenthèses : $p$-valeur et $A_{12}$. Dernière colonne : comparaison avec l'opérateur seul de meilleure moyenne.}\label{tab:wil}
+\end{table}
+
+En fin de budget, RD bat l'AG uniforme sur Sphere et Ackley, fait jeu égal sur 6 problèmes et perd nettement sur Rastrigin. Face à PM comme face à AP, on obtient exactement le même bilan de 1 victoire, 7 égalités et 1 défaite. Sur les cinq instances TSP, aucune des quatre méthodes de sélection ne se détache de façon significative une fois les 100\,000 évaluations écoulées. Par contre, RD bat significativement chacun des cinq opérateurs pris seuls sur presque toutes les instances TSP, sauf l'inversion sur eil51 et le 2-opt glouton sur kroA100.
+
+\subsection{Résultats à budget réduit}
+Quand on regarde les courbes de convergence (figure~\ref{fig:conv}), on voit tout de suite que les vraies différences se jouent tôt, donc le tableau~\ref{tab:b20} compare les méthodes à 20\,\% du budget.
+
+\begin{table}[H]\centering\scriptsize
+\tab{budget20.tex}
+\caption{Valeurs médianes après 20\,\% du budget (200 générations) et tests de RD contre les références.}\label{tab:b20}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{convergence.pdf}
+\caption{Courbes de convergence moyennes sur 30 exécutions : moyenne géométrique de $f$ en continu, moyenne de l'écart à l'optimum pour le TSP. Les bandes indiquent l'intervalle interquartile et la ligne pointillée le seuil de succès.}\label{fig:conv}
+\end{figure}
+
+Sur le TSP, les trois méthodes adaptatives descendent sous les 5\,\% d'écart environ deux fois plus vite que l'AG uniforme. Sur kroA100, après 20\,000 évaluations, RD atteint déjà une médiane de 6,8\,\% alors que l'uniforme stagne encore à 34\,\% ($p\approx 3\cdot 10^{-11}$, $A_{12}=1$). On retrouve aussi un écart significatif sur eil76, avant que l'uniforme ne rattrape son retard en fin de budget.
+
+\subsection{Étude de sensibilité}
+On a fait varier $\beta$ et $p_{\min}$ sur une grille $5\times5$, puis le lissage $\alpha$, sur deux fonctions continues et deux instances TSP avec 30 runs par point.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{sensitivity.pdf}
+\caption{Valeur finale médiane de RD en fonction de $\beta$ et $p_{\min}$ (30 exécutions par case). Le cadre rouge indique le réglage par défaut.}\label{fig:sens}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{sensitivity_alpha.pdf}
+\caption{Influence du lissage $\alpha$ des gains ($\beta=0{,}3$, $p_{\min}=0{,}02$). Médiane et intervalle interquartile ; la ligne grise donne la médiane de l'AG uniforme.}\label{fig:alpha}
+\end{figure}
+
+Le réglage par défaut ne gagne nulle part et, sur Rastrigin, la sensibilité est forte et très irrégulière d'une case à l'autre. La médiane descend jusqu'à 0,03 pour $\beta=1$ et $p_{\min}=0$, mais monte à 11 pour $\beta=0{,}05$ et $p_{\min}=0$, contre 4 avec nos paramètres par défaut. Sur Ackley, un petit plancher et un pas assez grand donnent de meilleurs scores, alors que sur les deux instances TSP les variations restent du même ordre que le bruit entre runs sans tendance claire. Le lissage $\alpha$ joue peu et pas dans le même sens partout, puisque supprimer le lissage ($\alpha=1$) abîme Rastrigin mais aide sur Ackley. Comme chaque problème a son propre optimum, on ne réinjecte pas ces réglages dans le tableau principal afin de ne pas sur-ajuster sur les données de test.
+
 
 \section{Partie F : analyse}
 TODO
