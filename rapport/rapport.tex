@@ -68,7 +68,56 @@ Pour garder une comparaison propre, on reprend exactement la même attribution d
 
 
 \section{Partie B : modélisation}
-TODO
+
+\subsection{Le jeu}
+\paragraph{Joueurs.} À chaque génération, l'AG produit $\lambda$ enfants et chaque emplacement d'enfant correspond à un joueur dans une population de taille $\lambda$. Chaque joueur est « programmé » pour appliquer une stratégie pure tirée selon l'état courant.
+
+\paragraph{Stratégies.} Les stratégies correspondent aux $K=5$ opérateurs de variation listés dans le tableau~\ref{tab:ops} pour chacune des deux familles de problèmes, où jouer $k$ revient à appliquer l'opérateur $k$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lp{8.2cm}p{6.2cm}}\toprule
+ & Codage réel (fonctions continues) & Permutations (TSP)\\\midrule
+1 & SBX + mutation polynomiale (équilibré) & croisement OX\\
+2 & BLX-$\alpha$, $\alpha=0{,}5$ (exploration) & échange de deux villes\\
+3 & DE/rand/1/bin, $F=0{,}5$, $CR=0{,}9$ & inversion d'un segment aléatoire\\
+4 & mutation gaussienne locale, $\sigma=0{,}1\cdot$ dispersion de la population & insertion d'une ville\\
+5 & mutation de Cauchy sur environ 2 gènes (grands sauts) & 2-opt glouton depuis une arête aléatoire\\\bottomrule
+\end{tabular}
+\caption{Les cinq stratégies (opérateurs) de chaque famille de problèmes.}\label{tab:ops}
+\end{table}
+
+\paragraph{État du jeu.} Le vecteur $x^{(t)}\in\Delta_K$ donne la part des joueurs qui utilisent chaque opérateur à la génération $t$, et forme donc la stratégie mixte dans laquelle chaque enfant tire son opérateur.
+
+\paragraph{Gains.} Un enfant $c$, créé par l'opérateur $k$ à partir d'un parent de référence $p$, reçoit son amélioration relative en minimisation :
+\[
+r_c = \frac{\max\big(0,\; f(p) - f(c)\big)}{|f(p)|}\in[0,1].
+\]
+Pour une mutation, $p$ est simplement le parent unique, alors que pour un croisement on prend le meilleur des deux parents pour éviter de récompenser un enfant qui ne bat même pas ses deux parents. Diviser par $|f(p)|$ évite aussi de devoir changer les réglages entre Sphere et le TSP.
+
+Pour limiter le bruit, on lisse ensuite la moyenne des récompenses de chaque opérateur à la génération $t$ :
+\[
+q_k^{(t)} = (1-\alpha)\,q_k^{(t-1)} + \alpha\,\overline{r}_k^{(t)}.
+\]
+Si un opérateur n'a produit aucun enfant pendant la génération, on laisse simplement son score $q_k$ tel quel sans le pénaliser, puis on normalise par le maximum courant : $\pi_k = q_k/\max_j q_j$.
+
+Le gain d'un opérateur dépend de l'état de la population de solutions, qui vient lui-même des opérateurs tirés aux générations précédentes, donc le jeu est bien dépendant de la fréquence. Un opérateur d'exploitation rapporte par exemple beaucoup au début quand la population reste étalée, puis son gain baisse dès que les solutions se regroupent.
+
+\paragraph{Règle de mise à jour.} Les proportions évoluent selon une dynamique du réplicateur discrète, freinée par un pas $\beta$ et protégée par un plancher $p_{\min}$ :
+\begin{align*}
+\tilde x_k &= x_k\,\frac{\pi_k + \varepsilon}{\sum_j x_j(\pi_j+\varepsilon)} && \text{(réplicateur)}\\
+x'_k &= (1-\beta)\,x_k + \beta\,\tilde x_k && \text{(pas d'apprentissage)}\\
+x_k^{(t+1)} &= p_{\min} + (1-K p_{\min})\,x'_k && \text{(plancher d'exploration)}
+\end{align*}
+Le terme $\varepsilon=0{,}01$ évite qu'un opérateur à gain nul soit éliminé en un seul pas, et le plancher $p_{\min}$ empêche une stratégie tombée à zéro de disparaître définitivement de la dynamique si la recherche change de phase. Chaque opérateur reste ainsi actif pour continuer à mesurer son gain. Par défaut, avant tout test, on fixe $\alpha=0{,}3$, $\beta=0{,}3$ et $p_{\min}=0{,}02$.
+
+\paragraph{Concept de solution.} À gains fixes, la dynamique tend vers un équilibre de Nash du jeu de population où tous les opérateurs au-dessus du plancher obtiennent le même gain normalisé. Comme les gains changent réellement à mesure que la population de solutions se déplace, cet équilibre bouge pendant l'exécution et la dynamique le suit avec un retard réglé par $\alpha$ et $\beta$. Le test \texttt{test\_replicator\_rest\_point} vérifie qu'à gains égaux, l'état reste immobile.
+
+\subsection{Ce que le jeu modifie dans l'algorithme}
+Dans tout l'AG, le jeu ne touche qu'au tirage de l'opérateur qui fabrique chaque enfant, pendant que le tournoi binaire, l'évaluation et le remplacement $(\mu+\lambda)$ restent exactement les mêmes d'une variante à l'autre. Là où un AG classique garde des probabilités fixes, souvent uniformes, l'hybride tire selon le vecteur courant $x^{(t)}$ mis à jour à chaque génération.
+
+\subsection{Pourquoi ce modèle est adapté}
+D'un point de vue structurel, un AG répartit déjà ses enfants entre plusieurs opérateurs, donc leurs proportions forment naturellement une stratégie mixte. Le calcul reste simple aussi, puisque la règle multiplicative n'utilise que des gains relatifs et pousse chaque opérateur selon son écart à la moyenne sans seuil supplémentaire ni dépendance à l'échelle des fonctions testées. Les notions d'équilibre, de stabilité et d'extinction aident en plus à expliquer des comportements précis, comme sur Rastrigin. Le défaut connu reste le court terme, car on récompense le gain immédiat et pas l'effet à plus longue échéance.
+
 
 \section{Partie C : implémentation}
 TODO
