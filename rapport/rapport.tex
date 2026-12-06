@@ -27,7 +27,45 @@ Le plan suit les parties demandées : état de l'art (A), modélisation (B), imp
 
 
 \section{Partie A : état de l'art}
-TODO
+
+\subsection{La métaheuristique : l'algorithme génétique}
+Holland (1975) a posé l'algorithme génétique (AG), repris ensuite par Goldberg (1989). L'idée est de faire évoluer un ensemble de solutions candidates en répétant sélection des parents, variation et remplacement. Dans tout le projet, on utilise un schéma $(\mu+\lambda)$ élitiste où les $\mu$ parents et les $\lambda$ enfants sont mélangés avant de ne garder que les $\mu$ meilleurs individus.
+
+On s'intéresse surtout aux opérateurs de variation, dont les effets peuvent être très différents pour un même codage. En codage réel, SBX (Deb et Agrawal, 1995) crée des enfants assez proches de leurs parents, tandis que BLX-$\alpha$ (Eshelman et Schaffer, 1993) cherche dans une boîte élargie autour d'eux et que la mutation différentielle de DE (Storn et Price, 1997) réutilise les écarts entre individus. La mutation de Cauchy (Yao et al., 1999) permet de son côté quelques grands sauts hors des zones déjà explorées. Sur le TSP, le croisement OX (Davis, 1985) garde l'ordre relatif des villes pendant que les mutations modifient localement la tournée, mais aucun opérateur ne gagne partout (Wolpert et Macready, 1997).
+
+\subsection{Le modèle de jeu : jeux de population et dynamique du réplicateur}
+Un jeu sous forme normale rassemble des joueurs, des stratégies et des gains, et un profil forme un équilibre de Nash dès qu'aucun joueur ne peut augmenter son gain en changeant seul de stratégie (Nash, 1950). La théorie des jeux évolutionnaire vient plutôt de la biologie, avec la stratégie évolutionnairement stable (ESS) introduite par Maynard Smith et Price (1973). On observe alors une grande population d'individus jouant chacun une stratégie pure, où le vecteur $x$ des proportions joue le rôle d'une stratégie mixte.
+
+La dynamique du réplicateur (Taylor et Jonker, 1978) décrit comment ce vecteur $x$ évolue dans le temps : si une stratégie rapporte plus que la moyenne de la population, sa part augmente, et elle recule dans le cas contraire :
+\[
+\dot x_k = x_k\,\big(\pi_k(x) - \bar\pi(x)\big), \qquad \bar\pi(x) = \textstyle\sum_j x_j\,\pi_j(x).
+\]
+Les points stationnaires intérieurs égalisent tous les gains actifs et forment des équilibres de Nash du jeu de population. On sait aussi que tout équilibre stable est un équilibre de Nash, alors que toute ESS est asymptotiquement stable (Weibull, 1995 ; Hofbauer et Sigmund, 1998). Comme un AG avance génération par génération, on passe à une version discrète.
+
+\subsection{Approches existantes combinant jeux et métaheuristiques}
+\paragraph{Algorithmes génétiques de Nash.} Sefrioui et Périaux (2000) suivent une autre piste en répartissant les variables du problème entre plusieurs joueurs distincts. Chaque joueur devient une sous-population qui optimise ses variables pendant que celles des autres restent bloquées sur leur meilleure valeur courante, ce qui mène vers un équilibre de Nash entre sous-populations. Le jeu sert ici à découper le problème, par exemple en aérodynamique, et pas à choisir des opérateurs.
+
+\paragraph{Coévolution et théorie des jeux.} En coévolution, la note d'un individu dépend directement des individus présents dans d'autres populations, comme dans la coévolution coopérative de Potter et De Jong (1994) où chaque sous-population gère un bloc de la solution. Ficici et Pollack (2000) étudient ce mécanisme avec les outils des jeux évolutionnaires (Nash, ESS et réplicateur) et montrent que la coévolution peut converger loin des équilibres, un résultat repris par Popovici et al. (2012).
+
+\paragraph{Sélection adaptative d'opérateurs.} L'AOS suit une logique plus proche de la nôtre en notant chaque opérateur selon ses améliorations avant d'ajuster ses probabilités. Avec le Probability Matching (PM) de Goldberg (1990), les probabilités restent simplement proportionnelles aux notes accumulées au fil des générations. L'Adaptive Pursuit (AP) de Thierens (2005) réagit plus fort en poussant le meilleur opérateur vers un plafond et tous les autres vers un plancher. Fialho et al. (2010) modélisent plutôt le choix comme un bandit multi-bras résolu avec UCB (Auer et al., 2002), idée reprise ensuite par Li et al. (2014) dans MOEA/D, ce qui revient à un jeu à un joueur contre la nature.
+
+\subsection{Positionnement}
+Le tableau~\ref{tab:etat} résume les éléments du jeu pour chaque famille d'approches.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{2.7cm}p{3.1cm}p{3cm}p{3.3cm}p{3cm}}\toprule
+Approche & Joueurs & Stratégies & Gains & Concept de solution\\\midrule
+AG de Nash (Sefrioui et Périaux, 2000) & sous-populations, une par groupe de variables & valeurs de leurs variables & objectif partiel de chaque joueur & équilibre de Nash entre sous-populations\\
+Coévolution (Potter et De Jong, 1994 ; Ficici et Pollack, 2000) & populations en interaction & individus & résultat des rencontres & équilibre de Nash, ESS (souvent non atteints)\\
+AOS par bandit (Fialho et al., 2010 ; Li et al., 2014) & un agent face à la nature & opérateurs & amélioration produite & regret minimal (UCB)\\
+PM, AP (Goldberg, 1990 ; Thierens, 2005) & un agent & opérateurs & amélioration produite & règle ad hoc, sans équilibre\\
+\textbf{Ce travail} & population d'emplacements d'enfants & opérateurs & amélioration relative normalisée & état stationnaire du réplicateur (Nash du jeu de population)\\\bottomrule
+\end{tabular}
+\caption{Les éléments du jeu dans chaque famille d'approches.}\label{tab:etat}
+\end{table}
+
+Pour garder une comparaison propre, on reprend exactement la même attribution de crédit que l'AOS standard et on ne modifie que la règle de mise à jour. En remplaçant la règle ad hoc par la dynamique du réplicateur, les proportions d'opérateurs deviennent un état de jeu de population dont les points fixes sont des équilibres de Nash, avec une mise à jour multiplicative insensible à l'échelle des gains et simple à coder.
+
 
 \section{Partie B : modélisation}
 TODO
