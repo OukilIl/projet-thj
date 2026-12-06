@@ -61,7 +61,7 @@ def read_tsplib(path):
 
 def euc2d_matrix(coords):
     diff = coords[:, None, :] - coords[None, :, :]
-    return np.sqrt((diff**2).sum(-1)).astype(np.int64)
+    return np.floor(np.sqrt((diff**2).sum(-1)) + 0.5).astype(np.int64)
 
 class TSPProblem:
     family = "tsp"
