@@ -1,0 +1,120 @@
+# Synthèse (RD contre références, Wilcoxon-Mann-Whitney bilatéral, alpha = 0.05)
+RD vs Uniforme : 2 victoires, 6 égalités, 1 défaites sur 9 problèmes
+RD vs PM : 1 victoires, 7 égalités, 1 défaites sur 9 problèmes
+RD vs AP : 1 victoires, 7 égalités, 1 défaites sur 9 problèmes
+  sphere-30      RD vs uniform  p=1.07e-07 A12=0.90 +
+  sphere-30      RD vs pm       p=6.67e-03 A12=0.70 +
+  sphere-30      RD vs ap       p=1.30e-01 A12=0.39 =
+  sphere-30      RD vs seul0    p=1.41e-04 A12=0.79 +
+  sphere-30      RD vs seul1    p=1.49e-06 A12=0.86 +
+  sphere-30      RD vs seul2    p=7.96e-03 A12=0.30 -
+  sphere-30      RD vs seul3    p=3.02e-11 A12=1.00 +
+  sphere-30      RD vs seul4    p=3.02e-11 A12=1.00 +
+  rastrigin-30   RD vs uniform  p=3.16e-10 A12=0.03 -
+  rastrigin-30   RD vs pm       p=4.06e-02 A12=0.35 -
+  rastrigin-30   RD vs ap       p=4.46e-04 A12=0.76 +
+  rastrigin-30   RD vs seul0    p=3.02e-11 A12=0.00 -
+  rastrigin-30   RD vs seul1    p=3.02e-11 A12=1.00 +
+  rastrigin-30   RD vs seul2    p=3.02e-11 A12=1.00 +
+  rastrigin-30   RD vs seul3    p=3.02e-11 A12=1.00 +
+  rastrigin-30   RD vs seul4    p=3.02e-11 A12=1.00 +
+  rosenbrock-30  RD vs uniform  p=3.26e-01 A12=0.43 =
+  rosenbrock-30  RD vs pm       p=7.62e-01 A12=0.48 =
+  rosenbrock-30  RD vs ap       p=6.31e-01 A12=0.54 =
+  rosenbrock-30  RD vs seul0    p=9.94e-01 A12=0.50 =
+  rosenbrock-30  RD vs seul1    p=3.26e-07 A12=0.88 +
+  rosenbrock-30  RD vs seul2    p=9.47e-01 A12=0.49 =
+  rosenbrock-30  RD vs seul3    p=3.02e-11 A12=1.00 +
+  rosenbrock-30  RD vs seul4    p=1.09e-05 A12=0.83 +
+  ackley-30      RD vs uniform  p=6.28e-06 A12=0.84 +
+  ackley-30      RD vs pm       p=2.12e-01 A12=0.59 =
+  ackley-30      RD vs ap       p=2.51e-02 A12=0.33 -
+  ackley-30      RD vs seul0    p=2.40e-01 A12=0.59 =
+  ackley-30      RD vs seul1    p=1.96e-10 A12=0.98 +
+  ackley-30      RD vs seul2    p=6.73e-01 A12=0.53 =
+  ackley-30      RD vs seul3    p=3.02e-11 A12=1.00 +
+  ackley-30      RD vs seul4    p=3.02e-11 A12=1.00 +
+  tsp-eil51      RD vs uniform  p=2.63e-01 A12=0.58 =
+  tsp-eil51      RD vs pm       p=6.19e-01 A12=0.54 =
+  tsp-eil51      RD vs ap       p=1.95e-01 A12=0.60 =
+  tsp-eil51      RD vs seul0    p=2.93e-11 A12=1.00 +
+  tsp-eil51      RD vs seul1    p=2.93e-11 A12=1.00 +
+  tsp-eil51      RD vs seul2    p=9.70e-01 A12=0.50 =
+  tsp-eil51      RD vs seul3    p=9.07e-10 A12=0.96 +
+  tsp-eil51      RD vs seul4    p=9.23e-07 A12=0.87 +
+  tsp-berlin52   RD vs uniform  p=2.92e-01 A12=0.58 =
+  tsp-berlin52   RD vs pm       p=7.27e-02 A12=0.63 =
+  tsp-berlin52   RD vs ap       p=7.64e-01 A12=0.52 =
+  tsp-berlin52   RD vs seul0    p=2.72e-11 A12=1.00 +
+  tsp-berlin52   RD vs seul1    p=2.72e-11 A12=1.00 +
+  tsp-berlin52   RD vs seul2    p=1.95e-02 A12=0.68 +
+  tsp-berlin52   RD vs seul3    p=1.61e-10 A12=0.98 +
+  tsp-berlin52   RD vs seul4    p=6.82e-05 A12=0.80 +
+  tsp-st70       RD vs uniform  p=7.39e-01 A12=0.47 =
+  tsp-st70       RD vs pm       p=7.45e-01 A12=0.53 =
+  tsp-st70       RD vs ap       p=6.95e-01 A12=0.47 =
+  tsp-st70       RD vs seul0    p=3.00e-11 A12=1.00 +
+  tsp-st70       RD vs seul1    p=3.00e-11 A12=1.00 +
+  tsp-st70       RD vs seul2    p=7.81e-07 A12=0.87 +
+  tsp-st70       RD vs seul3    p=3.00e-11 A12=1.00 +
+  tsp-st70       RD vs seul4    p=2.87e-03 A12=0.72 +
+  tsp-eil76      RD vs uniform  p=5.69e-01 A12=0.46 =
+  tsp-eil76      RD vs pm       p=5.15e-01 A12=0.55 =
+  tsp-eil76      RD vs ap       p=2.39e-01 A12=0.59 =
+  tsp-eil76      RD vs seul0    p=2.97e-11 A12=1.00 +
+  tsp-eil76      RD vs seul1    p=2.97e-11 A12=1.00 +
+  tsp-eil76      RD vs seul2    p=3.79e-11 A12=1.00 +
+  tsp-eil76      RD vs seul3    p=2.97e-11 A12=1.00 +
+  tsp-eil76      RD vs seul4    p=2.02e-05 A12=0.82 +
+  tsp-kroA100    RD vs uniform  p=4.73e-01 A12=0.45 =
+  tsp-kroA100    RD vs pm       p=8.48e-01 A12=0.52 =
+  tsp-kroA100    RD vs ap       p=1.98e-01 A12=0.40 =
+  tsp-kroA100    RD vs seul0    p=3.02e-11 A12=1.00 +
+  tsp-kroA100    RD vs seul1    p=3.02e-11 A12=1.00 +
+  tsp-kroA100    RD vs seul2    p=3.02e-11 A12=1.00 +
+  tsp-kroA100    RD vs seul3    p=3.02e-11 A12=1.00 +
+  tsp-kroA100    RD vs seul4    p=2.31e-01 A12=0.59 =
+  sphere-30      uniform  best=2.548e-05 mean=0.0001403 sd=8.72e-05 succ=0.37 ERT=1.302e+05 t=0.18s
+  sphere-30      pm       best=5.888e-07 mean=8.926e-05 sd=0.000219 succ=0.87 ERT=3.489e+04 t=0.19s
+  sphere-30      ap       best=8.151e-16 mean=7.172e-05 sd=0.000193 succ=0.83 ERT=2.628e+04 t=0.17s
+  sphere-30      rd       best=3.011e-12 mean=3.246e-05 sd=6.07e-05 succ=0.87 ERT=2.743e+04 t=0.20s
+  rastrigin-30   uniform  best=0.0015 mean=0.7586 sd=0.829 succ=0.47 ERT=9.898e+04 t=0.18s
+  rastrigin-30   pm       best=0.2046 mean=3.229 sd=2.24 succ=0.23 ERT=2.089e+05 t=0.18s
+  rastrigin-30   ap       best=2.985 mean=7.451 sd=3.2 succ=0.00 ERT=inf t=0.17s
+  rastrigin-30   rd       best=1.99 mean=4.429 sd=2.04 succ=0.00 ERT=inf t=0.20s
+  rosenbrock-30  uniform  best=13.47 mean=27.08 sd=10.4 succ=0.33 ERT=1.228e+05 t=0.19s
+  rosenbrock-30  pm       best=19.58 mean=32.82 sd=18.8 succ=0.33 ERT=1.224e+05 t=0.19s
+  rosenbrock-30  ap       best=17.01 mean=35.15 sd=20.1 succ=0.27 ERT=1.599e+05 t=0.17s
+  rosenbrock-30  rd       best=12.21 mean=29.34 sd=13.7 succ=0.23 ERT=1.854e+05 t=0.20s
+  ackley-30      uniform  best=0.02741 mean=0.06175 sd=0.0216 succ=0.43 ERT=1.06e+05 t=0.19s
+  ackley-30      pm       best=0.001563 mean=0.03862 sd=0.0337 succ=0.70 ERT=4.664e+04 t=0.18s
+  ackley-30      ap       best=7.584e-06 mean=0.04719 sd=0.169 succ=0.83 ERT=3.419e+04 t=0.17s
+  ackley-30      rd       best=0.0001883 mean=0.02923 sd=0.0278 succ=0.80 ERT=3.56e+04 t=0.19s
+  tsp-eil51      uniform  best=0.4695 mean=3.013 sd=1.21 succ=0.40 ERT=1.771e+05 t=0.81s
+  tsp-eil51      pm       best=0.7042 mean=2.989 sd=1.36 succ=0.53 ERT=1.231e+05 t=1.12s
+  tsp-eil51      ap       best=0.7042 mean=3.083 sd=1.18 succ=0.43 ERT=1.63e+05 t=1.08s
+  tsp-eil51      rd       best=0 mean=2.786 sd=1.41 succ=0.53 ERT=1.044e+05 t=1.05s
+  tsp-berlin52   uniform  best=0 mean=3.734 sd=3.28 succ=0.40 ERT=1.706e+05 t=0.85s
+  tsp-berlin52   pm       best=0 mean=4.127 sd=2.96 succ=0.33 ERT=2.161e+05 t=1.07s
+  tsp-berlin52   ap       best=0 mean=3.194 sd=2.65 succ=0.47 ERT=1.373e+05 t=1.10s
+  tsp-berlin52   rd       best=0 mean=2.789 sd=2.29 succ=0.40 ERT=1.681e+05 t=1.05s
+  tsp-st70       uniform  best=0.2963 mean=3.575 sd=2.11 succ=0.57 ERT=1.007e+05 t=0.89s
+  tsp-st70       pm       best=1.185 mean=3.827 sd=2.04 succ=0.43 ERT=1.622e+05 t=1.15s
+  tsp-st70       ap       best=0 mean=3.546 sd=2.13 succ=0.53 ERT=1.187e+05 t=1.13s
+  tsp-st70       rd       best=0.8889 mean=3.644 sd=2.05 succ=0.47 ERT=1.303e+05 t=1.07s
+  tsp-eil76      uniform  best=1.673 mean=4.603 sd=1.65 succ=0.10 ERT=9.384e+05 t=0.94s
+  tsp-eil76      pm       best=2.416 mean=4.969 sd=1.36 succ=0.07 ERT=1.42e+06 t=1.25s
+  tsp-eil76      ap       best=1.487 mean=5.186 sd=1.84 succ=0.13 ERT=7.047e+05 t=1.26s
+  tsp-eil76      rd       best=1.859 mean=4.703 sd=1.36 succ=0.13 ERT=6.924e+05 t=1.23s
+  tsp-kroA100    uniform  best=0.4981 mean=4.609 sd=2.7 succ=0.30 ERT=2.846e+05 t=0.93s
+  tsp-kroA100    pm       best=0.9351 mean=5.253 sd=2.62 succ=0.23 ERT=3.774e+05 t=1.11s
+  tsp-kroA100    ap       best=0.7518 mean=4.05 sd=2.24 succ=0.33 ERT=2.457e+05 t=1.14s
+  tsp-kroA100    rd       best=0.7565 mean=5.16 sd=2.76 succ=0.27 ERT=3.17e+05 t=1.11s
+  sensibilité rastrigin-30: meilleur (beta=1.0, pmin=0.0) médiane=0.02835 ; défaut=3.98 ; pire=11.46
+  sensibilité ackley-30: meilleur (beta=0.3, pmin=0.01) médiane=0.006029 ; défaut=0.02315 ; pire=0.08213
+  sensibilité tsp-st70: meilleur (beta=0.6, pmin=0.0) médiane=2.148 ; défaut=3.111 ; pire=4.37
+  sensibilité tsp-kroA100: meilleur (beta=1.0, pmin=0.01) médiane=3.423 ; défaut=4.645 ; pire=5.354
+  alpha rastrigin-30: 0.05:3.981, 0.1:3.003, 0.3:3.98, 0.6:3.98, 1.0:5.484
+  alpha ackley-30: 0.05:0.01696, 0.1:0.01673, 0.3:0.02315, 0.6:0.01688, 1.0:0.00861
+  alpha tsp-st70: 0.05:3.481, 0.1:3.63, 0.3:3.111, 0.6:4, 1.0:3.333
+  alpha tsp-kroA100: 0.05:3.367, 0.1:4.363, 0.3:4.645, 0.6:4.572, 1.0:4.995
