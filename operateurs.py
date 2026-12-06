@@ -36,7 +36,7 @@ def de_rand1(pb, pop, fit, m, rng, F=0.5, CR=0.9):
 
 def gauss_local(pb, pop, fit, m, rng, scale=0.1):
     t = tournament(fit, m, rng)
-    sigma = scale * pop.std(axis=0)
+    sigma = np.maximum(scale * pop.std(axis=0), 1e-12)
     child = pop[t] + rng.normal(size=(m, pb.dim)) * sigma
     return np.clip(child, pb.lo, pb.hi), fit[t]
 
