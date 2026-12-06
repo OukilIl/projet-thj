@@ -13,23 +13,29 @@
 \newcommand{\tab}[1]{\input{../resultats/tableaux/#1}}
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Th\'{e}orie des jeux : Projet 1}\\[6pt]
+{\LARGE\bfseries Théorie des jeux : Projet 1}\\[6pt]
 {\large Ilias Oukil}
 \end{center}
 
+
 \section{Introduction}
+Quand on lance une métaheuristique, les opérateurs restent presque toujours figés et cela est rarement optimal. En pratique, le bon croisement ou la bonne mutation dépend du problème traité, et ne suffit plus une fois la population regroupée. Calibrer tout ça à la main prend du temps et reste statique (Eiben et al., 1999).
+
+Si on regarde le problème sous l'angle de la théorie des jeux évolutionnaire, une population d'agents choisit entre plusieurs stratégies, chacune rapporte un gain lié à l'état courant et celles qui battent la moyenne gagnent du terrain. C'est exactement ce qu'on veut quand un algorithme génétique répartit ses enfants entre plusieurs opérateurs. Ici, on branche la dynamique du réplicateur (Taylor et Jonker, 1978) dans un AG pour piloter ce choix et on mesure ensuite l'effet réel sur plusieurs benchmarks.
+
+Le plan suit les parties demandées : état de l'art (A), modélisation (B), implémentation (C), expériences (E) puis analyse (F).
+
+
+\section{Partie A : état de l'art}
 TODO
 
-\section{Partie A : \'{e}tat de l'art}
+\section{Partie B : modélisation}
 TODO
 
-\section{Partie B : mod\'{e}lisation}
+\section{Partie C : implémentation}
 TODO
 
-\section{Partie C : impl\'{e}mentation}
-TODO
-
-\section{Partie E : exp\'{e}rimentation}
+\section{Partie E : expérimentation}
 TODO
 
 \section{Partie F : analyse}
