@@ -17,7 +17,40 @@ class Fixed(Policy):
         self.probs = np.eye(K)[op]
         self.name = f"Seul-{op}"
 
-POLICIES = {"fixed": Fixed, "uniform": Uniform}
+class _Credit(Policy):
+    def __init__(self, K, alpha=0.3, p_min=0.02):
+        super().__init__(K)
+        self.alpha, self.p_min = alpha, p_min
+        self.q = np.zeros(K)
+    def update(self, ops, rewards):
+        for k in range(self.K):
+            r = rewards[ops == k]
+            if len(r):
+                self.q[k] = (1 - self.alpha)*self.q[k] + self.alpha*r.mean()
+        self._update_probs()
+    def _update_probs(self):
+        raise NotImplementedError
+
+class ProbabilityMatching(_Credit):
+    name = "PM"
+    def _update_probs(self):
+        s = self.q.sum()
+        if s > 0:
+            self.probs = self.p_min + (1 - self.K*self.p_min) * self.q / s
+
+class AdaptivePursuit(_Credit):
+    name = "AP"
+    def __init__(self, K, alpha=0.3, p_min=0.02, beta=0.3):
+        super().__init__(K, alpha, p_min)
+        self.beta = beta
+    def _update_probs(self):
+        if self.q.max() <= 0:
+            return
+        target = np.full(self.K, self.p_min)
+        target[np.argmax(self.q)] = 1 - (self.K - 1)*self.p_min
+        self.probs = self.probs + self.beta*(target - self.probs)
+
+POLICIES = {"fixed": Fixed, "uniform": Uniform, "pm": ProbabilityMatching, "ap": AdaptivePursuit}
 
 def make_policy(name, K, **params):
     return POLICIES[name](K, **params)
