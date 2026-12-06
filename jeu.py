@@ -50,7 +50,25 @@ class AdaptivePursuit(_Credit):
         target[np.argmax(self.q)] = 1 - (self.K - 1)*self.p_min
         self.probs = self.probs + self.beta*(target - self.probs)
 
-POLICIES = {"fixed": Fixed, "uniform": Uniform, "pm": ProbabilityMatching, "ap": AdaptivePursuit}
+class ReplicatorDynamics(_Credit):
+    name = "RD (jeu)"
+    def __init__(self, K, alpha=0.3, p_min=0.02, beta=0.3, eps=0.01):
+        super().__init__(K, alpha, p_min)
+        self.beta, self.eps = beta, eps
+    def _update_probs(self):
+        m = self.q.max()
+        if m <= 0:
+            return
+        fitness = self.q / m + self.eps
+        x = self.probs
+        x_new = x * fitness / np.dot(x, fitness)
+        x = (1 - self.beta)*x + self.beta*x_new
+        x = np.maximum(x, self.p_min)
+        x /= x.sum()
+        self.probs = x
+
+POLICIES = {"fixed": Fixed, "uniform": Uniform, "pm": ProbabilityMatching,
+            "ap": AdaptivePursuit, "rd": ReplicatorDynamics}
 
 def make_policy(name, K, **params):
     return POLICIES[name](K, **params)
