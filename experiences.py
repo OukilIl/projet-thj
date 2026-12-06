@@ -32,7 +32,7 @@ def task(args):
     s = SAMPLE_EVERY
     return dict(problem=problem, config=label, run=run, best=out["best"], gap=float(pb.gap(out["best"])),
                 curve=out["curve"][::s], probs=out["probs"][::s].astype(np.float32), usage=out["usage"],
-                evals_to_target=out["evals_to_target"])
+                evals_to_target=out["evals_to_target"], time=out["time"], time_game=out["time_game"])
 
 def main():
     ap = argparse.ArgumentParser()
