@@ -17,14 +17,12 @@
 {\large Ilias Oukil}
 \end{center}
 
-
 \section{Introduction}
 Quand on lance une métaheuristique, les opérateurs restent presque toujours figés et cela est rarement optimal. En pratique, le bon croisement ou la bonne mutation dépend du problème traité, et ne suffit plus une fois la population regroupée. Calibrer tout ça à la main prend du temps et reste statique (Eiben et al., 1999).
 
 Si on regarde le problème sous l'angle de la théorie des jeux évolutionnaire, une population d'agents choisit entre plusieurs stratégies, chacune rapporte un gain lié à l'état courant et celles qui battent la moyenne gagnent du terrain. C'est exactement ce qu'on veut quand un algorithme génétique répartit ses enfants entre plusieurs opérateurs. Ici, on branche la dynamique du réplicateur (Taylor et Jonker, 1978) dans un AG pour piloter ce choix et on mesure ensuite l'effet réel sur plusieurs benchmarks.
 
 Le plan suit les parties demandées : état de l'art (A), modélisation (B), implémentation (C), expériences (E) puis analyse (F).
-
 
 \section{Partie A : état de l'art}
 
@@ -65,7 +63,6 @@ PM, AP (Goldberg, 1990 ; Thierens, 2005) & un agent & opérateurs & amélioratio
 \end{table}
 
 Pour garder une comparaison propre, on reprend exactement la même attribution de crédit que l'AOS standard et on ne modifie que la règle de mise à jour. En remplaçant la règle ad hoc par la dynamique du réplicateur, les proportions d'opérateurs deviennent un état de jeu de population dont les points fixes sont des équilibres de Nash, avec une mise à jour multiplicative insensible à l'échelle des gains et simple à coder.
-
 
 \section{Partie B : modélisation}
 
@@ -118,7 +115,6 @@ Dans tout l'AG, le jeu ne touche qu'au tirage de l'opérateur qui fabrique chaqu
 \subsection{Pourquoi ce modèle est adapté}
 D'un point de vue structurel, un AG répartit déjà ses enfants entre plusieurs opérateurs, donc leurs proportions forment naturellement une stratégie mixte. Le calcul reste simple aussi, puisque la règle multiplicative n'utilise que des gains relatifs et pousse chaque opérateur selon son écart à la moyenne sans seuil supplémentaire ni dépendance à l'échelle des fonctions testées. Les notions d'équilibre, de stabilité et d'extinction aident en plus à expliquer des comportements précis, comme sur Rastrigin. Le défaut connu reste le court terme, car on récompense le gain immédiat et pas l'effet à plus longue échéance.
 
-
 \section{Partie C : implémentation}
 Tout le code est écrit en Python~3 avec NumPy, en ajoutant seulement Matplotlib pour sortir les figures dans \texttt{analyse.py} et SciPy dans les tests unitaires pour vérifier que notre test de Wilcoxon codé en NumPy donne les mêmes résultats.
 
@@ -140,7 +136,6 @@ Toutes les politiques partagent la même interface (\texttt{probs} et \texttt{up
 Les graines aléatoires sont fixées avec des nombres aléatoires communs pour pouvoir tout reproduire. Pour une exécution $r$ donnée d'un problème, chaque configuration reçoit exactement la même graine et démarre depuis la même population initiale, ce qui évite du bruit inutile entre variantes. Après la dernière mise au propre du code, on a relancé plusieurs runs pour vérifier que les valeurs enregistrées retombaient au chiffre près. Les tests unitaires vérifient quant à eux les permutations, les bornes, la somme à 1, le plancher, le point fixe du réplicateur et l'accord avec SciPy.
 
 Pour tout relancer de zéro, on exécute \texttt{python experiences.py all} (environ 5 minutes sur 12 cœurs) puis \texttt{python analyse.py}.
-
 
 \section{Partie E : expérimentation}
 
@@ -197,7 +192,6 @@ On a fait varier $\beta$ et $p_{\min}$ sur une grille $5\times5$, puis le lissag
 
 Le réglage par défaut ne gagne nulle part et, sur Rastrigin, la sensibilité est forte et très irrégulière d'une case à l'autre. La médiane descend jusqu'à 0,03 pour $\beta=1$ et $p_{\min}=0$, mais monte à 11 pour $\beta=0{,}05$ et $p_{\min}=0$, contre 4 avec nos paramètres par défaut. Sur Ackley, un petit plancher et un pas assez grand donnent de meilleurs scores, alors que sur les deux instances TSP les variations restent du même ordre que le bruit entre runs sans tendance claire. Le lissage $\alpha$ joue peu et pas dans le même sens partout, puisque supprimer le lissage ($\alpha=1$) abîme Rastrigin mais aide sur Ackley. Comme chaque problème a son propre optimum, on ne réinjecte pas ces réglages dans le tableau principal afin de ne pas sur-ajuster sur les données de test.
 
-
 \section{Partie F : analyse}
 
 \subsection{Évolution des quantités du jeu}
@@ -237,9 +231,7 @@ Le module de sélection pèse 12 à 15\,\% du temps total en continu (contre 5\,
 \subsection{Limites}
 Le budget utilisé reste modeste et nos instances TSP ne dépassent pas 100 villes, donc les écarts pourraient évoluer sur des tailles plus grandes. On n'a pas non plus comparé avec un bandit UCB, qui sert souvent de référence en sélection adaptative, et nos seuils de succès dépendent de quelques essais pilotes alors qu'une $p$-valeur isolée proche de 5\,\% sans correction multiple reste fragile.
 
-
 \section{Conclusion}
 On a modélisé le choix des opérateurs d'un AG comme un jeu de population piloté par la dynamique du réplicateur, un mécanisme simple qui coûte peu en calcul et ne dépend pas de l'échelle des récompenses. Sur 9 problèmes en fin de budget, RD ne dépasse pas significativement PM ni AP, mais il accélère nettement le démarrage sur le TSP et évite de deviner le bon opérateur à l'avance. Il bat aussi l'AG uniforme sur Sphere et Ackley. Son défaut majeur vient du gain immédiat qui réduit la diversité sur Rastrigin, donc la suite logique serait de revoir la définition des gains.
-
 
 \end{document}
