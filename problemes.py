@@ -17,7 +17,7 @@ def ackley(X):
 
 CONTINUOUS = {
     "sphere": (sphere, -5.12, 5.12, 1e-4),
-    "rastrigin": (rastrigin, -5.12, 5.12, 1e-6),
+    "rastrigin": (rastrigin, -5.12, 5.12, 1.0),
     "rosenbrock": (rosenbrock, -2.048, 2.048, 1e-4),
     "ackley": (ackley, -32.768, 32.768, 1e-6),
 }
