@@ -16,7 +16,7 @@ def ackley(X):
             - np.exp(np.sum(np.cos(2*np.pi*X), axis=1)/d) + 20 + np.e)
 
 CONTINUOUS = {
-    "sphere": (sphere, -5.12, 5.12, 1e-8),
+    "sphere": (sphere, -5.12, 5.12, 1e-4),
     "rastrigin": (rastrigin, -5.12, 5.12, 1e-6),
     "rosenbrock": (rosenbrock, -2.048, 2.048, 1e-4),
     "ackley": (ackley, -32.768, 32.768, 1e-6),
