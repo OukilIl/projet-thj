@@ -1,0 +1,12 @@
+plan du rapport
+
+intro: metaheuristiques figees = pas optimal
+angle TJ evol: strat = operateur, replicateur
+partie A: ag, operateurs, jeux evol, coevolution, AOS
+partie B: joueurs = emplacements, gain = amelioration, replicateur discret
+partie C: python numpy, interface policy, 11 tests
+partie E: 4 continu D=30, 5 tsp, 9 configs, 30 runs, wilcoxon
+partie F: parts operateurs, quand ca aide, cout, limites
+
+resultats: RD vs unif 2W 6T 1L, rastrigin = catastrophe
+conclusion: simple, pas cher, defaut = gain immediat
