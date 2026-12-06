@@ -199,7 +199,44 @@ Le réglage par défaut ne gagne nulle part et, sur Rastrigin, la sensibilité e
 
 
 \section{Partie F : analyse}
-TODO
+
+\subsection{Évolution des quantités du jeu}
+La figure~\ref{fig:shares} suit l'évolution moyenne des parts d'opérateurs au fil des générations.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{shares_rd_continu.pdf}\\[4pt]
+\includegraphics[width=\linewidth]{shares_rd_tsp.pdf}
+\caption{Parts moyennes de chaque opérateur dans la population de joueurs (méthode RD, 30 exécutions).}\label{fig:shares}
+\end{figure}
+
+En continu, les quatre courbes racontent presque la même histoire, avec SBX+PM qui grimpe vite sur les 50 à 100 premières générations jusqu'à 35 à 65\,\% avant que le classement ne bascule. DE/rand/1 prend ensuite environ la moitié de la population, BLX-$\alpha$ s'installe entre 20 et 30\,\%, et les mutations gaussienne et de Cauchy restent collées au plancher jusqu'à la fin. Sur le TSP, le 2-opt glouton capte environ 75\,\% des enfants au démarrage, puis OX et l'insertion remontent automatiquement dès que la tournée devient bonne et que le 2-opt trouve moins d'arêtes améliorantes. Cette alternance explique l'avance initiale sur le TSP, où l'uniforme n'accorde que 20\,\% au 2-opt.
+
+La figure~\ref{fig:pol} compare PM, AP et RD sur Rastrigin, où les trois trouvent le même ordre d'opérateurs. PM reste collé à l'uniforme parce que les gains moyens restent assez proches, tandis qu'AP oscille sans arrêt dès que le meilleur opérateur change d'une génération à la suivante, et RD se situe entre les deux en amplifiant les écarts progressivement.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{policies_compare.pdf}
+\caption{Probabilités moyennes des opérateurs sur Rastrigin selon la règle de mise à jour.}\label{fig:pol}
+\end{figure}
+
+\subsection{Quand l'hybridation aide}
+Le gain le plus clair apparaît en vitesse de convergence sur le TSP, où le jeu repère tout de suite que le 2-opt doit passer en tête avant de rééquilibrer les parts quand son rendement baisse. On gagne aussi en robustesse, parce qu'aucun opérateur seul ne marche bien sur tous les cas. SBX+PM domine en continu alors qu'OX seul s'effondre sur le TSP, et l'inversion réussit bien sur eil51 mais mal sur kroA100, tandis que RD égale ou bat le meilleur opérateur seul sur 8 problèmes sur 9 (tableau~\ref{tab:wil}, dernière colonne) sans réglage préalable, seule Rastrigin résistant. Sur Sphere et Ackley, RD bat aussi l'AG uniforme avec 87\,\% et 80\,\% de succès contre 37\,\% et 43\,\%.
+
+\subsection{Quand elle n'aide pas}
+Sur Rastrigin, la méthode échoue franchement : RD fait bien moins bien que l'AG uniforme ($A_{12}=0{,}03$) et l'écart est encore pire face à SBX+PM seul (4,4 contre 0,01), un piège dans lequel PM et AP tombent aussi. La faute vient de la définition du gain qui mesure l'amélioration immédiate, si bien que DE/rand/1 dépasse souvent la moyenne et voit sa part monter. SBX+PM, qui garde mieux la diversité et aide à sortir des nombreux optima locaux de Rastrigin, rapporte moins tout de suite et voit sa part chuter vers 10\,\%. Le jeu atteint bien un équilibre de Nash, mais la fonction de gain récompense mal la recherche, et la forte sensibilité aux paramètres confirme cette fragilité. Il faudrait donc intégrer la diversité dans le gain.
+
+Sur Rosenbrock et en fin de budget sur le TSP, la sélection adaptative ne change rien de significatif et fait jeu égal avec l'AG uniforme. Sur ces instances, avoir les cinq opérateurs disponibles compte plus que leurs proportions exactes.
+
+\subsection{Coût}
+\begin{figure}[H]\centering
+\includegraphics[width=.62\linewidth]{cost.pdf}
+\caption{Part du temps d'exécution consacrée au tirage et à la mise à jour des probabilités.}\label{fig:cost}
+\end{figure}
+
+Le module de sélection pèse 12 à 15\,\% du temps total en continu (contre 5\,\% pour le tirage uniforme) et environ 3\,\% sur le TSP (figure~\ref{fig:cost}), mais ce pourcentage en continu vient uniquement du fait que nos fonctions se calculent en quelques microsecondes et deviendrait négligeable sur un vrai problème. RD ne coûte d'ailleurs pas plus cher que PM ou AP. Sur le TSP, le temps total grimpe quand même d'environ 30\,\% avec les méthodes adaptatives, passant de 0,8 à 1,1~s, parce que le mélange d'opérateurs change et appelle beaucoup plus le 2-opt et l'insertion, plus lents que l'échange, ce qui avantage légèrement l'adaptatif à évaluations égales.
+
+\subsection{Limites}
+Le budget utilisé reste modeste et nos instances TSP ne dépassent pas 100 villes, donc les écarts pourraient évoluer sur des tailles plus grandes. On n'a pas non plus comparé avec un bandit UCB, qui sert souvent de référence en sélection adaptative, et nos seuils de succès dépendent de quelques essais pilotes alors qu'une $p$-valeur isolée proche de 5\,\% sans correction multiple reste fragile.
+
 
 \section{Conclusion}
 TODO
