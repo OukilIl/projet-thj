@@ -34,7 +34,21 @@ def de_rand1(pb, pop, fit, m, rng, F=0.5, CR=0.9):
     child = np.where(cross, mutant, pop[t])
     return np.clip(child, pb.lo, pb.hi), fit[t]
 
-OPS_CONTINU = {"SBX+PM": sbx_pm, "BLX-a": blx, "DE/rand/1": de_rand1}
+def gauss_local(pb, pop, fit, m, rng, scale=0.1):
+    t = tournament(fit, m, rng)
+    sigma = scale * pop.std(axis=0)
+    child = pop[t] + rng.normal(size=(m, pb.dim)) * sigma
+    return np.clip(child, pb.lo, pb.hi), fit[t]
+
+def cauchy_jump(pb, pop, fit, m, rng, scale=0.1):
+    t = tournament(fit, m, rng)
+    mask = rng.random((m, pb.dim)) < 2.0/pb.dim
+    mask[np.arange(m), rng.integers(0, pb.dim, m)] = True
+    child = pop[t] + mask * rng.standard_cauchy((m, pb.dim)) * scale*(pb.hi - pb.lo)
+    return np.clip(child, pb.lo, pb.hi), fit[t]
+
+OPS_CONTINU = {"SBX+PM": sbx_pm, "BLX-a": blx, "DE/rand/1": de_rand1,
+             "Gauss local": gauss_local, "Cauchy": cauchy_jump}
 
 def operators_for(pb):
     return list(OPS_CONTINU.values()), list(OPS_CONTINU.keys())
