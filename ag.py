@@ -6,8 +6,11 @@ def run_ga(problem, policy, pop_size, generations, rng):
     K = len(ops)
     pop = problem.init(pop_size, rng)
     fit = problem.evaluate(pop)
+    evals = pop_size
     best = [fit.min()]
     probs = [policy.probs.copy()]
+    usage = np.zeros(K)
+    hit = evals if fit.min() <= problem.target else None
     for g in range(generations):
         choice = rng.choice(K, size=pop_size, p=policy.probs)
         children = np.empty_like(pop)
@@ -17,12 +20,17 @@ def run_ga(problem, policy, pop_size, generations, rng):
             if len(idx):
                 children[idx], ref[idx] = ops[k](problem, pop, fit, len(idx), rng)
         cfit = problem.evaluate(children)
+        evals += pop_size
         rewards = np.maximum(0.0, ref - cfit) / (np.abs(ref) + 1e-12)
         policy.update(choice, rewards)
+        usage += np.bincount(choice, minlength=K)
         allpop = np.concatenate([pop, children])
         allfit = np.concatenate([fit, cfit])
         keep = np.argsort(allfit)[:pop_size]
         pop, fit = allpop[keep], allfit[keep]
         best.append(fit[0])
         probs.append(policy.probs.copy())
-    return {"best": float(fit[0]), "curve": np.array(best), "probs": np.array(probs)}
+        if hit is None and fit[0] <= problem.target:
+            hit = evals
+    return {"best": float(fit[0]), "curve": np.array(best), "probs": np.array(probs),
+            "usage": usage / usage.sum(), "evals_to_target": hit}
