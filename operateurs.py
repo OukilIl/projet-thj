@@ -18,7 +18,23 @@ def sbx_pm(pb, pop, fit, m, rng, eta_c=15.0, eta_m=20.0):
     child = np.where(mut, child + delta*(pb.hi - pb.lo), child)
     return np.clip(child, pb.lo, pb.hi), np.minimum(fit[i], fit[j])
 
-OPS_CONTINU = {"SBX+PM": sbx_pm}
+def blx(pb, pop, fit, m, rng, alpha=0.5):
+    i, j = tournament(fit, m, rng), tournament(fit, m, rng)
+    lo, hi = np.minimum(pop[i], pop[j]), np.maximum(pop[i], pop[j])
+    span = hi - lo
+    child = rng.uniform(lo - alpha*span, hi + alpha*span)
+    return np.clip(child, pb.lo, pb.hi), np.minimum(fit[i], fit[j])
+
+def de_rand1(pb, pop, fit, m, rng, F=0.5, CR=0.9):
+    t = tournament(fit, m, rng)
+    a, b, c = (rng.integers(0, len(pop), m) for _ in range(3))
+    mutant = pop[a] + F*(pop[b] - pop[c])
+    cross = rng.random(mutant.shape) < CR
+    cross[np.arange(m), rng.integers(0, pb.dim, m)] = True
+    child = np.where(cross, mutant, pop[t])
+    return np.clip(child, pb.lo, pb.hi), fit[t]
+
+OPS_CONTINU = {"SBX+PM": sbx_pm, "BLX-a": blx, "DE/rand/1": de_rand1}
 
 def operators_for(pb):
     return list(OPS_CONTINU.values()), list(OPS_CONTINU.keys())
