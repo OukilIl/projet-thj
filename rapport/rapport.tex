@@ -32,13 +32,13 @@ Holland (1975) a posé l'algorithme génétique (AG), repris ensuite par Goldber
 On s'intéresse surtout aux opérateurs de variation, dont les effets peuvent être très différents pour un même codage. En codage réel, SBX (Deb et Agrawal, 1995) crée des enfants assez proches de leurs parents, tandis que BLX-$\alpha$ (Eshelman et Schaffer, 1993) cherche dans une boîte élargie autour d'eux et que la mutation différentielle de DE (Storn et Price, 1997) réutilise les écarts entre individus. La mutation de Cauchy (Yao et al., 1999) permet de son côté quelques grands sauts hors des zones déjà explorées. Sur le TSP, le croisement OX (Davis, 1985) garde l'ordre relatif des villes pendant que les mutations modifient localement la tournée, mais aucun opérateur ne gagne partout (Wolpert et Macready, 1997).
 
 \subsection{Le modèle de jeu : jeux de population et dynamique du réplicateur}
-Un jeu sous forme normale rassemble des joueurs, des stratégies et des gains, et un profil forme un équilibre de Nash dès qu'aucun joueur ne peut augmenter son gain en changeant seul de stratégie (Nash, 1950). La théorie des jeux évolutionnaire vient plutôt de la biologie, avec la stratégie évolutionnairement stable (ESS) introduite par Maynard Smith et Price (1973). On observe alors une grande population d'individus jouant chacun une stratégie pure, où le vecteur $x$ des proportions joue le rôle d'une stratégie mixte.
+Un jeu sous forme normale $G = (N, (S_i)_{i\in N}, (u_i)_{i\in N})$ rassemble un ensemble de joueurs $N$, l'ensemble $S_i$ des stratégies de chaque joueur $i$ et sa fonction d'utilité $u_i$. Un profil $s^* = (s_i^*, s_{-i}^*)$ est un équilibre de Nash si aucun joueur ne peut augmenter son gain en changeant seul de stratégie (Nash, 1950), c'est-à-dire si $u_i(s_i^*, s_{-i}^*) \geq u_i(s_i, s_{-i}^*)$ pour tout $s_i \in S_i$ et tout joueur $i$. Une stratégie mixte $\sigma_i \in \Sigma_i = \Delta(S_i)$ est une loi de probabilité sur $S_i$, et un profil mixte est un équilibre de Nash si et seulement si chaque stratégie pure du support $\mathrm{supp}(\sigma_i)$ rapporte le gain maximal (indifférence sur le support). La théorie des jeux évolutionnaire vient plutôt de la biologie, avec la stratégie évolutionnairement stable (ESS) introduite par Maynard Smith et Price (1973). On observe alors une grande population d'individus jouant chacun une stratégie pure $s_k \in S$, et le vecteur $\sigma = (\sigma_1, \dots, \sigma_K)$ des proportions joue le rôle d'une stratégie mixte de $\Sigma = \Delta(S)$.
 
-La dynamique du réplicateur (Taylor et Jonker, 1978) décrit comment ce vecteur $x$ évolue dans le temps : si une stratégie rapporte plus que la moyenne de la population, sa part augmente, et elle recule dans le cas contraire :
+La dynamique du réplicateur (Taylor et Jonker, 1978) décrit comment ce vecteur $\sigma$ évolue dans le temps : si une stratégie rapporte plus que la moyenne de la population, sa part augmente, et elle recule dans le cas contraire :
 \[
-\dot x_k = x_k\,\big(\pi_k(x) - \bar\pi(x)\big), \qquad \bar\pi(x) = \textstyle\sum_j x_j\,\pi_j(x).
+\dot \sigma_k = \sigma_k\,\big(u(s_k, \sigma) - u(\sigma, \sigma)\big), \qquad u(\sigma, \sigma) = \textstyle\sum_j \sigma_j\, u(s_j, \sigma).
 \]
-Les points stationnaires intérieurs égalisent tous les gains actifs et forment des équilibres de Nash du jeu de population. On sait aussi que tout équilibre stable est un équilibre de Nash, alors que toute ESS est asymptotiquement stable (Weibull, 1995 ; Hofbauer et Sigmund, 1998). Comme un AG avance génération par génération, on passe à une version discrète.
+Un point stationnaire intérieur vérifie $u(s_k, \sigma) = u(\sigma, \sigma)$ pour tout $s_k \in \mathrm{supp}(\sigma)$, ce qui est exactement la condition d'indifférence sur le support : c'est donc un équilibre de Nash du jeu de population. On sait aussi que tout équilibre stable est un équilibre de Nash, alors que toute ESS est asymptotiquement stable (Weibull, 1995 ; Hofbauer et Sigmund, 1998). Comme un AG avance génération par génération, on passe à une version discrète.
 
 \subsection{Approches existantes combinant jeux et métaheuristiques}
 \paragraph{Algorithmes génétiques de Nash.} Sefrioui et Périaux (2000) suivent une autre piste en répartissant les variables du problème entre plusieurs joueurs distincts. Chaque joueur devient une sous-population qui optimise ses variables pendant que celles des autres restent bloquées sur leur meilleure valeur courante, ce qui mène vers un équilibre de Nash entre sous-populations. Le jeu sert ici à découper le problème, par exemple en aérodynamique, et pas à choisir des opérateurs.
@@ -67,9 +67,9 @@ Pour garder une comparaison propre, on reprend exactement la même attribution d
 \section{Partie B : modélisation}
 
 \subsection{Le jeu}
-\paragraph{Joueurs.} À chaque génération, l'AG produit $\lambda$ enfants et chaque emplacement d'enfant correspond à un joueur dans une population de taille $\lambda$. Chaque joueur est « programmé » pour appliquer une stratégie pure tirée selon l'état courant.
+\paragraph{Joueurs.} À chaque génération, l'AG produit $\lambda$ enfants et chaque emplacement d'enfant correspond à un joueur, soit $N = \{1, \dots, \lambda\}$. Chaque joueur est « programmé » pour appliquer une stratégie pure tirée selon l'état courant.
 
-\paragraph{Stratégies.} Les stratégies correspondent aux $K=5$ opérateurs de variation listés dans le tableau~\ref{tab:ops} pour chacune des deux familles de problèmes, où jouer $k$ revient à appliquer l'opérateur $k$.
+\paragraph{Stratégies.} Tous les joueurs ont le même ensemble de stratégies $S = \{s_1, \dots, s_K\}$, qui correspond aux $K=5$ opérateurs de variation listés dans le tableau~\ref{tab:ops} pour chacune des deux familles de problèmes, où jouer $s_k$ revient à appliquer l'opérateur $k$.
 
 \begin{table}[H]\centering\small
 \begin{tabular}{lp{8.2cm}p{6.2cm}}\toprule
@@ -83,7 +83,7 @@ Pour garder une comparaison propre, on reprend exactement la même attribution d
 \caption{Les cinq stratégies (opérateurs) de chaque famille de problèmes.}\label{tab:ops}
 \end{table}
 
-\paragraph{État du jeu.} Le vecteur $x^{(t)}\in\Delta_K$ donne la part des joueurs qui utilisent chaque opérateur à la génération $t$, et forme donc la stratégie mixte dans laquelle chaque enfant tire son opérateur.
+\paragraph{État du jeu.} Le vecteur $\sigma^{(t)} \in \Sigma = \Delta(S)$ donne la part $\sigma_k^{(t)}$ des joueurs qui utilisent l'opérateur $s_k$ à la génération $t$, et forme donc la stratégie mixte dans laquelle chaque enfant tire son opérateur.
 
 \paragraph{Gains.} Un enfant $c$, créé par l'opérateur $k$ à partir d'un parent de référence $p$, reçoit son amélioration relative en minimisation :
 \[
@@ -95,22 +95,22 @@ Pour limiter le bruit, on lisse ensuite la moyenne des récompenses de chaque op
 \[
 q_k^{(t)} = (1-\alpha)\,q_k^{(t-1)} + \alpha\,\overline{r}_k^{(t)}.
 \]
-Si un opérateur n'a produit aucun enfant pendant la génération, on laisse simplement son score $q_k$ tel quel sans le pénaliser, puis on normalise par le maximum courant : $\pi_k = q_k/\max_j q_j$.
+Si un opérateur n'a produit aucun enfant pendant la génération, on laisse simplement son score $q_k$ tel quel sans le pénaliser, puis on normalise par le maximum courant pour obtenir le gain de la stratégie $s_k$ face à la population : $u_k = u(s_k, \sigma^{(t)}) = q_k/\max_j q_j$.
 
 Le gain d'un opérateur dépend de l'état de la population de solutions, qui vient lui-même des opérateurs tirés aux générations précédentes, donc le jeu est bien dépendant de la fréquence. Un opérateur d'exploitation rapporte par exemple beaucoup au début quand la population reste étalée, puis son gain baisse dès que les solutions se regroupent.
 
 \paragraph{Règle de mise à jour.} Les proportions évoluent selon une dynamique du réplicateur discrète, freinée par un pas $\beta$ et protégée par un plancher $p_{\min}$ :
 \begin{align*}
-\tilde x_k &= x_k\,\frac{\pi_k + \varepsilon}{\sum_j x_j(\pi_j+\varepsilon)} && \text{(réplicateur)}\\
-x'_k &= (1-\beta)\,x_k + \beta\,\tilde x_k && \text{(pas d'apprentissage)}\\
-x_k^{(t+1)} &= p_{\min} + (1-K p_{\min})\,x'_k && \text{(plancher d'exploration)}
+\tilde \sigma_k &= \sigma_k\,\frac{u_k + \varepsilon}{\sum_j \sigma_j(u_j+\varepsilon)} && \text{(réplicateur)}\\
+\sigma'_k &= (1-\beta)\,\sigma_k + \beta\,\tilde \sigma_k && \text{(pas d'apprentissage)}\\
+\sigma_k^{(t+1)} &= p_{\min} + (1-K p_{\min})\,\sigma'_k && \text{(plancher d'exploration)}
 \end{align*}
 Le terme $\varepsilon=0{,}01$ évite qu'un opérateur à gain nul soit éliminé en un seul pas, et le plancher $p_{\min}$ empêche une stratégie tombée à zéro de disparaître définitivement de la dynamique si la recherche change de phase. Chaque opérateur reste ainsi actif pour continuer à mesurer son gain. Par défaut, avant tout test, on fixe $\alpha=0{,}3$, $\beta=0{,}3$ et $p_{\min}=0{,}02$.
 
-\paragraph{Concept de solution.} À gains fixes, la dynamique tend vers un équilibre de Nash du jeu de population où tous les opérateurs au-dessus du plancher obtiennent le même gain normalisé. Comme les gains changent réellement à mesure que la population de solutions se déplace, cet équilibre bouge pendant l'exécution et la dynamique le suit avec un retard réglé par $\alpha$ et $\beta$. Le test \texttt{test\_replicator\_rest\_point} vérifie qu'à gains égaux, l'état reste immobile.
+\paragraph{Concept de solution.} À gains fixes, la dynamique tend vers un équilibre de Nash du jeu de population : tous les opérateurs au-dessus du plancher obtiennent le même gain normalisé, ce qui correspond à l'indifférence sur le support de $\sigma$. Comme les gains changent réellement à mesure que la population de solutions se déplace, cet équilibre bouge pendant l'exécution et la dynamique le suit avec un retard réglé par $\alpha$ et $\beta$. Le test \texttt{test\_replicator\_rest\_point} vérifie qu'à gains égaux, l'état reste immobile.
 
 \subsection{Ce que le jeu modifie dans l'algorithme}
-Dans tout l'AG, le jeu ne touche qu'au tirage de l'opérateur qui fabrique chaque enfant, pendant que le tournoi binaire, l'évaluation et le remplacement $(\mu+\lambda)$ restent exactement les mêmes d'une variante à l'autre. Là où un AG classique garde des probabilités fixes, souvent uniformes, l'hybride tire selon le vecteur courant $x^{(t)}$ mis à jour à chaque génération.
+Dans tout l'AG, le jeu ne touche qu'au tirage de l'opérateur qui fabrique chaque enfant, pendant que le tournoi binaire, l'évaluation et le remplacement $(\mu+\lambda)$ restent exactement les mêmes d'une variante à l'autre. Là où un AG classique garde des probabilités fixes, souvent uniformes, l'hybride tire selon le vecteur courant $\sigma^{(t)}$ mis à jour à chaque génération.
 
 \subsection{Pourquoi ce modèle est adapté}
 D'un point de vue structurel, un AG répartit déjà ses enfants entre plusieurs opérateurs, donc leurs proportions forment naturellement une stratégie mixte. Le calcul reste simple aussi, puisque la règle multiplicative n'utilise que des gains relatifs et pousse chaque opérateur selon son écart à la moyenne sans seuil supplémentaire ni dépendance à l'échelle des fonctions testées. Les notions d'équilibre, de stabilité et d'extinction aident en plus à expliquer des comportements précis, comme sur Rastrigin. Le défaut connu reste le court terme, car on récompense le gain immédiat et pas l'effet à plus longue échéance.
