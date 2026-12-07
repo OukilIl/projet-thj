@@ -8,3 +8,5 @@ rapport/*.fls
 rapport/*.fdb_latexmk
 rapport/*.out
 rapport/*.synctex.gz
+fiche.*
+slides.*
