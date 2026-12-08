@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx,booktabs,xcolor,amsmath,amssymb,caption,float,enumitem,array}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1pt,topsep=3pt}
+\graphicspath{{../figures_en/}}
+\newcommand{\tab}[1]{\input{../resultats/tableaux_en/#1}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Game Theory: Project 1}\\[6pt]
+{\large Ilias Oukil}
+\end{center}
+
+\section{Introduction}
+When a metaheuristic is run, its operators are almost always kept fixed, which is rarely optimal. In practice, the right crossover or mutation depends on the problem at hand, and stops being enough once the population has clustered. Tuning all of this by hand takes time and remains static (Eiben et al., 1999).
+
+Seen from the angle of evolutionary game theory, a population of agents chooses between several strategies, each one yields a payoff tied to the current state, and those that beat the average gain ground. This is exactly what we want when a genetic algorithm splits its offspring among several operators. Here, we plug the replicator dynamics (Taylor and Jonker, 1978) into a GA to drive this choice, and then measure the actual effect on several benchmarks.
+
+The outline follows the required parts: state of the art (A), modelling (B), implementation (C), experiments (E) and analysis (F).
+
+\section{Part A: state of the art}
+
+\subsection{The metaheuristic: the genetic algorithm}
+Holland (1975) introduced the genetic algorithm (GA), later taken up by Goldberg (1989). The idea is to evolve a set of candidate solutions by repeating parent selection, variation and replacement. Throughout the project, we use an elitist $(\mu+\lambda)$ scheme in which the $\mu$ parents and the $\lambda$ offspring are pooled before keeping only the $\mu$ best individuals.
+
+We focus mainly on variation operators, whose effects can be very different for the same encoding. With real-valued encoding, SBX (Deb and Agrawal, 1995) creates offspring fairly close to their parents, whereas BLX-$\alpha$ (Eshelman and Schaffer, 1993) searches in an enlarged box around them and the differential mutation of DE (Storn and Price, 1997) reuses the differences between individuals. Cauchy mutation (Yao et al., 1999), for its part, allows a few large jumps outside the already explored areas. On the TSP, the OX crossover (Davis, 1985) preserves the relative order of the cities while mutations modify the tour locally, but no operator wins everywhere (Wolpert and Macready, 1997).
+
+\subsection{The game model: population games and replicator dynamics}
+A game in normal form $G = (N, (S_i)_{i\in N}, (u_i)_{i\in N})$ gathers a set of players $N$, the set $S_i$ of strategies of each player $i$ and their utility function $u_i$. A profile $s^* = (s_i^*, s_{-i}^*)$ is a Nash equilibrium if no player can increase their payoff by changing strategy alone (Nash, 1950), that is, if $u_i(s_i^*, s_{-i}^*) \geq u_i(s_i, s_{-i}^*)$ for all $s_i \in S_i$ and every player $i$. A mixed strategy $\sigma_i \in \Sigma_i = \Delta(S_i)$ is a probability distribution over $S_i$, and a mixed profile is a Nash equilibrium if and only if every pure strategy in the support $\mathrm{supp}(\sigma_i)$ yields the maximal payoff (indifference on the support). Evolutionary game theory comes rather from biology, with the evolutionarily stable strategy (ESS) introduced by Maynard Smith and Price (1973). One then considers a large population of individuals, each playing a pure strategy $s_k \in S$, and the vector $\sigma = (\sigma_1, \dots, \sigma_K)$ of proportions plays the role of a mixed strategy in $\Sigma = \Delta(S)$.
+
+The replicator dynamics (Taylor and Jonker, 1978) describes how this vector $\sigma$ evolves over time: if a strategy yields more than the population average, its share increases, and it decreases otherwise:
+\[
+\dot \sigma_k = \sigma_k\,\big(u(s_k, \sigma) - u(\sigma, \sigma)\big), \qquad u(\sigma, \sigma) = \textstyle\sum_j \sigma_j\, u(s_j, \sigma).
+\]
+An interior stationary point satisfies $u(s_k, \sigma) = u(\sigma, \sigma)$ for all $s_k \in \mathrm{supp}(\sigma)$, which is exactly the indifference-on-the-support condition: it is therefore a Nash equilibrium of the population game. It is also known that every stable equilibrium is a Nash equilibrium, while every ESS is asymptotically stable (Weibull, 1995; Hofbauer and Sigmund, 1998). Since a GA proceeds generation by generation, we switch to a discrete version.
+
+\subsection{Existing approaches combining games and metaheuristics}
+\paragraph{Nash genetic algorithms.} Sefrioui and Périaux (2000) follow another path by splitting the problem's variables among several distinct players. Each player becomes a subpopulation that optimises its own variables while those of the others stay fixed at their current best value, which leads to a Nash equilibrium between subpopulations. Here the game serves to decompose the problem, for instance in aerodynamics, and not to choose operators.
+
+\paragraph{Coevolution and game theory.} In coevolution, an individual's score depends directly on the individuals present in other populations, as in the cooperative coevolution of Potter and De Jong (1994), where each subpopulation handles one block of the solution. Ficici and Pollack (2000) study this mechanism with the tools of evolutionary games (Nash, ESS and replicator) and show that coevolution can converge far from equilibria, a result taken up by Popovici et al. (2012).
+
+\paragraph{Adaptive operator selection.} AOS follows a logic closer to ours by scoring each operator according to its improvements before adjusting its probabilities. With the Probability Matching (PM) of Goldberg (1990), the probabilities simply remain proportional to the scores accumulated over the generations. The Adaptive Pursuit (AP) of Thierens (2005) reacts more strongly by pushing the best operator towards a ceiling and all the others towards a floor. Fialho et al. (2010) instead model the choice as a multi-armed bandit solved with UCB (Auer et al., 2002), an idea later taken up by Li et al. (2014) in MOEA/D, which amounts to a one-player game against nature.
+
+\subsection{Positioning}
+Table~\ref{tab:etat} summarises the elements of the game for each family of approaches.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{2.7cm}p{3.1cm}p{3cm}p{3.3cm}p{3cm}}\toprule
+Approach & Players & Strategies & Payoffs & Solution concept\\\midrule
+Nash GA (Sefrioui and Périaux, 2000) & subpopulations, one per group of variables & values of their variables & partial objective of each player & Nash equilibrium between subpopulations\\
+Coevolution (Potter and De Jong, 1994; Ficici and Pollack, 2000) & interacting populations & individuals & outcome of the encounters & Nash equilibrium, ESS (often not reached)\\
+Bandit AOS (Fialho et al., 2010; Li et al., 2014) & one agent against nature & operators & improvement produced & minimal regret (UCB)\\
+PM, AP (Goldberg, 1990; Thierens, 2005) & one agent & operators & improvement produced & ad hoc rule, no equilibrium\\
+\textbf{This work} & population of offspring slots & operators & normalised relative improvement & stationary state of the replicator (Nash of the population game)\\\bottomrule
+\end{tabular}
+\caption{The elements of the game in each family of approaches.}\label{tab:etat}
+\end{table}
+
+To keep the comparison clean, we reuse exactly the same credit assignment as standard AOS and change only the update rule. By replacing the ad hoc rule with the replicator dynamics, the operator proportions become the state of a population game whose fixed points are Nash equilibria, with a multiplicative update that is insensitive to the scale of the payoffs and simple to code.
+
+\section{Part B: modelling}
+
+\subsection{The game}
+\paragraph{Players.} At each generation, the GA produces $\lambda$ offspring and each offspring slot corresponds to a player, i.e.\ $N = \{1, \dots, \lambda\}$. Each player is ``programmed'' to apply a pure strategy drawn according to the current state.
+
+\paragraph{Strategies.} All players share the same strategy set $S = \{s_1, \dots, s_K\}$, which corresponds to the $K=5$ variation operators listed in Table~\ref{tab:ops} for each of the two problem families, where playing $s_k$ means applying operator $k$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lp{8.2cm}p{6.2cm}}\toprule
+ & Real-valued encoding (continuous functions) & Permutations (TSP)\\\midrule
+1 & SBX + polynomial mutation (balanced) & OX crossover\\
+2 & BLX-$\alpha$, $\alpha=0.5$ (exploration) & swap of two cities\\
+3 & DE/rand/1/bin, $F=0.5$, $CR=0.9$ & inversion of a random segment\\
+4 & local Gaussian mutation, $\sigma=0.1\cdot$ population spread & insertion of a city\\
+5 & Cauchy mutation on about 2 genes (large jumps) & greedy 2-opt from a random edge\\\bottomrule
+\end{tabular}
+\caption{The five strategies (operators) of each problem family.}\label{tab:ops}
+\end{table}
+
+\paragraph{State of the game.} The vector $\sigma^{(t)} \in \Sigma = \Delta(S)$ gives the share $\sigma_k^{(t)}$ of players using operator $s_k$ at generation $t$, and therefore forms the mixed strategy from which each offspring draws its operator.
+
+\paragraph{Payoffs.} An offspring $c$, created by operator $k$ from a reference parent $p$, receives its relative improvement under minimisation:
+\[
+r_c = \frac{\max\big(0,\; f(p) - f(c)\big)}{|f(p)|}\in[0,1].
+\]
+For a mutation, $p$ is simply the single parent, whereas for a crossover we take the better of the two parents to avoid rewarding an offspring that does not even beat both its parents. Dividing by $|f(p)|$ also avoids having to change the settings between Sphere and the TSP.
+
+To limit noise, we then smooth the mean reward of each operator at generation $t$:
+\[
+q_k^{(t)} = (1-\alpha)\,q_k^{(t-1)} + \alpha\,\overline{r}_k^{(t)}.
+\]
+If an operator produced no offspring during the generation, we simply leave its score $q_k$ unchanged without penalising it, then normalise by the current maximum to obtain the payoff of strategy $s_k$ against the population: $u_k = u(s_k, \sigma^{(t)}) = q_k/\max_j q_j$.
+
+The payoff of an operator depends on the state of the population of solutions, which itself comes from the operators drawn in previous generations, so the game is indeed frequency-dependent. An exploitation operator, for example, pays off a lot at the start while the population is still spread out, and then its payoff drops as soon as the solutions cluster together.
+
+\paragraph{Update rule.} The proportions evolve according to a discrete replicator dynamics, slowed down by a step $\beta$ and protected by a floor $p_{\min}$:
+\begin{align*}
+\tilde \sigma_k &= \sigma_k\,\frac{u_k + \varepsilon}{\sum_j \sigma_j(u_j+\varepsilon)} && \text{(replicator)}\\
+\sigma'_k &= (1-\beta)\,\sigma_k + \beta\,\tilde \sigma_k && \text{(learning step)}\\
+\sigma_k^{(t+1)} &= p_{\min} + (1-K p_{\min})\,\sigma'_k && \text{(exploration floor)}
+\end{align*}
+The term $\varepsilon=0.01$ prevents an operator with zero payoff from being eliminated in a single step, and the floor $p_{\min}$ prevents a strategy that has dropped to zero from disappearing permanently from the dynamics if the search changes phase. Each operator thus remains active so that its payoff can keep being measured. By default, before any test, we set $\alpha=0.3$, $\beta=0.3$ and $p_{\min}=0.02$.
+
+\paragraph{Solution concept.} With fixed payoffs, the dynamics tends towards a Nash equilibrium of the population game: all operators above the floor obtain the same normalised payoff, which corresponds to indifference on the support of $\sigma$. Since the payoffs actually change as the population of solutions moves, this equilibrium shifts during the run and the dynamics tracks it with a lag governed by $\alpha$ and $\beta$. The test \texttt{test\_replicator\_rest\_point} checks that, with equal payoffs, the state stays still.
+
+\subsection{What the game changes in the algorithm}
+Throughout the GA, the game only affects the draw of the operator that produces each offspring, while binary tournament, evaluation and $(\mu+\lambda)$ replacement remain exactly the same from one variant to another. Where a classical GA keeps fixed probabilities, often uniform, the hybrid draws according to the current vector $\sigma^{(t)}$, updated at each generation.
+
+\subsection{Why this model is suitable}
+From a structural point of view, a GA already splits its offspring among several operators, so their proportions naturally form a mixed strategy. The computation also stays simple, since the multiplicative rule uses only relative payoffs and pushes each operator according to its deviation from the average, with no extra threshold and no dependence on the scale of the test functions. The notions of equilibrium, stability and extinction also help explain specific behaviours, as on Rastrigin. The known weakness remains the short term, since we reward the immediate gain and not the longer-term effect.
+
+\section{Part C: implementation}
+All the code is written in Python~3 with NumPy, adding only Matplotlib to produce the figures in \texttt{analyse.py} and SciPy in the unit tests to check that our Wilcoxon test coded in NumPy gives the same results.
+
+\begin{center}\small
+\begin{tabular}{>{\ttfamily}lp{12.2cm}}\toprule
+ag.py & base algorithm: generic $(\mu+\lambda)$ GA, one operator drawn per offspring\\
+jeu.py & ``game theory'' component: replicator dynamics, and Uniform, PM, AP, single-operator baselines\\
+problemes.py & continuous functions and TSP (TSPLIB reading, EUC\_2D distances)\\
+operateurs.py & the ten variation operators\\
+stats.py & Wilcoxon-Mann-Whitney test, $A_{12}$ effect size, ERT\\
+experiences.py & experimental design and parallel execution of the campaigns\\
+analyse.py & tables, statistical tests and figures\\
+tests.py & 11 unit tests\\\bottomrule
+\end{tabular}
+\end{center}
+
+All policies share the same interface (\texttt{probs} and \texttt{update(ops, rewards)}) and the same credit assignment, so that only the update formula changes and the effect of the game model is truly isolated. On the computational side, the continuous operators are vectorised over the whole generation, whereas permutations are handled offspring by offspring and the greedy 2-opt tests the $n$ inversions starting from a random edge in $O(n)$ via an incremental computation of the gain.
+
+Random seeds are fixed with common random numbers so that everything can be reproduced. For a given run $r$ of a problem, each configuration receives exactly the same seed and starts from the same initial population, which avoids unnecessary noise between variants. After the final clean-up of the code, we re-ran several runs to check that the recorded values came out identical. The unit tests, for their part, check permutations, bounds, summing to 1, the floor, the replicator fixed point and agreement with SciPy.
+
+To rerun everything from scratch, run \texttt{python experiences.py all} (about 5 minutes on 12 cores) then \texttt{python analyse.py}.
+
+\section{Part E: experiments}
+
+\subsection{Protocol}
+\paragraph{Problems.} We test two families of problems. In the continuous setting, we take Sphere, Rastrigin, Rosenbrock and Ackley in dimension 30 on their usual domains, all with a zero optimum to keep easy-to-read reference points. On the combinatorial side, we use five TSPLIB instances (Reinelt, 1991) with 51 to 100 cities (eil51, berlin52, st70, eil76 and kroA100) with rounded EUC\_2D distances.
+
+\paragraph{Configurations.} We compare nine configurations in total: the uniform GA as the classical baseline, PM, AP, the replicator dynamics (RD) and the five GAs restricted to a single operator, to see whether adaptation beats a fixed choice. PM, AP and RD keep $\alpha=0.3$ and $p_{\min}=0.02$, with $\beta=0.3$ for AP and RD. The budget is 50 individuals over 1000 generations (50\,000 evaluations) in the continuous setting, and 100 individuals over 1000 generations (100\,000 evaluations) on the TSP, with 30 runs per instance (2\,430 in total, plus 3\,600 for the sensitivity study).
+
+\paragraph{Measures.} For each configuration, we record the minimum, mean and standard deviation of the final value ($f$ in the continuous setting, gap in \% to the optimum on the TSP), as well as the success rate, the speed and the computation time. A run succeeds as soon as it goes below a threshold fixed in advance. In the continuous setting, this threshold is the median of 5 pilot runs of the uniform GA launched on separate seeds: $10^{-4}$ on Sphere, 1 on Rastrigin, 26 on Rosenbrock and $0.05$ on Ackley. On the TSP, we set the threshold at 3\,\%, which makes the uniform GA succeed about once in two runs, without looking at RD. For speed, we plot the convergence curves and compute the ERT (\emph{expected running time}) from COCO (Hansen et al., 2021), i.e.\ the total evaluations divided by the number of successes.
+
+\paragraph{Statistical test.} Since the 30 runs of a configuration are independent, we apply the two-sided Wilcoxon-Mann-Whitney test (Wilcoxon, 1945; Mann and Whitney, 1947) at the 5\,\% level, as recommended by Derrac et al. (2011). We add the $A_{12}$ effect size of Vargha and Delaney (2000), the probability that RD beats the baseline, where $0.5$ means no effect. With 9 problems and 3 baselines, one or two differences may come out significant purely by chance, so even without multiple-testing correction we remain cautious in the interpretation.
+
+\subsection{Results at the end of the budget}
+Table~\ref{tab:main} gathers the final scores and Table~\ref{tab:wil} gives the statistical tests of RD against each baseline.
+
+\begin{table}[H]\centering\scriptsize
+\tab{main.tex}
+\caption{Final performance over 30 runs (value of $f$ in the continuous setting, gap to the optimum in \% for the TSP). The best mean for each problem is in bold. ERT in thousands of evaluations, ``--'' if no success.}\label{tab:main}
+\end{table}
+
+\begin{table}[H]\centering\scriptsize
+\tab{wilcoxon.tex}
+\caption{Wilcoxon-Mann-Whitney test of RD against each baseline on the final values: $+$ RD significantly better, $-$ significantly worse, $=$ no significant difference at the 5\,\% level. In parentheses: $p$-value and $A_{12}$. Last column: comparison with the single operator with the best mean.}\label{tab:wil}
+\end{table}
+
+At the end of the budget, RD beats the uniform GA on Sphere and Ackley, ties on 6 problems and clearly loses on Rastrigin. Against PM as well as against AP, we get exactly the same record of 1 win, 7 ties and 1 loss. On the five TSP instances, none of the four selection methods stands out significantly once the 100\,000 evaluations have been spent. On the other hand, RD significantly beats each of the five operators taken alone on almost all TSP instances, except inversion on eil51 and greedy 2-opt on kroA100.
+
+\subsection{Results with a reduced budget}
+Looking at the convergence curves (Figure~\ref{fig:conv}), one immediately sees that the real differences arise early, so Table~\ref{tab:b20} compares the methods at 20\,\% of the budget.
+
+\begin{table}[H]\centering\scriptsize
+\tab{budget20.tex}
+\caption{Median values after 20\,\% of the budget (200 generations) and tests of RD against the baselines.}\label{tab:b20}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{convergence.pdf}
+\caption{Mean convergence curves over 30 runs: geometric mean of $f$ in the continuous setting, mean gap to the optimum for the TSP. The bands show the interquartile range and the dotted line the success threshold.}\label{fig:conv}
+\end{figure}
+
+On the TSP, the three adaptive methods go below a 5\,\% gap about twice as fast as the uniform GA. On kroA100, after 20\,000 evaluations, RD already reaches a median of 6.8\,\% while the uniform GA is still stuck at 34\,\% ($p\approx 3\cdot 10^{-11}$, $A_{12}=1$). A significant gap is also found on eil76, before the uniform GA catches up by the end of the budget.
+
+\subsection{Sensitivity study}
+We varied $\beta$ and $p_{\min}$ on a $5\times5$ grid, then the smoothing $\alpha$, on two continuous functions and two TSP instances with 30 runs per point.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{sensitivity.pdf}
+\caption{Median final value of RD as a function of $\beta$ and $p_{\min}$ (30 runs per cell). The red frame marks the default setting.}\label{fig:sens}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{sensitivity_alpha.pdf}
+\caption{Influence of the payoff smoothing $\alpha$ ($\beta=0.3$, $p_{\min}=0.02$). Median and interquartile range; the grey line gives the median of the uniform GA.}\label{fig:alpha}
+\end{figure}
+
+The default setting wins nowhere and, on Rastrigin, the sensitivity is strong and very irregular from one cell to the next. The median goes down to 0.03 for $\beta=1$ and $p_{\min}=0$, but rises to 11 for $\beta=0.05$ and $p_{\min}=0$, against 4 with our default parameters. On Ackley, a small floor and a fairly large step give better scores, whereas on the two TSP instances the variations remain of the same order as the noise between runs, with no clear trend. The smoothing $\alpha$ matters little and not in the same direction everywhere, since removing the smoothing ($\alpha=1$) hurts Rastrigin but helps on Ackley. Since each problem has its own optimum, we do not feed these settings back into the main table, so as not to overfit to the test data.
+
+\section{Part F: analysis}
+
+\subsection{Evolution of the game quantities}
+Figure~\ref{fig:shares} tracks the mean evolution of the operator shares over the generations.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{shares_rd_continu.pdf}\\[4pt]
+\includegraphics[width=\linewidth]{shares_rd_tsp.pdf}
+\caption{Mean shares of each operator in the population of players (RD method, 30 runs).}\label{fig:shares}
+\end{figure}
+
+In the continuous setting, the four curves tell almost the same story, with SBX+PM climbing quickly over the first 50 to 100 generations up to 35 to 65\,\% before the ranking flips. DE/rand/1 then takes about half of the population, BLX-$\alpha$ settles between 20 and 30\,\%, and the Gaussian and Cauchy mutations stay stuck at the floor until the end. On the TSP, greedy 2-opt captures about 75\,\% of the offspring at the start, then OX and insertion automatically rise again as soon as the tour becomes good and 2-opt finds fewer improving edges. This alternation explains the initial lead on the TSP, where the uniform GA gives only 20\,\% to 2-opt.
+
+Figure~\ref{fig:pol} compares PM, AP and RD on Rastrigin, where all three find the same order of operators. PM stays close to uniform because the mean payoffs remain fairly close, while AP oscillates constantly whenever the best operator changes from one generation to the next, and RD sits between the two by gradually amplifying the differences.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{policies_compare.pdf}
+\caption{Mean operator probabilities on Rastrigin according to the update rule.}\label{fig:pol}
+\end{figure}
+
+\subsection{When hybridisation helps}
+The clearest gain appears in convergence speed on the TSP, where the game immediately detects that 2-opt must take the lead before rebalancing the shares when its yield drops. We also gain in robustness, because no single operator works well in all cases. SBX+PM dominates in the continuous setting while OX alone collapses on the TSP, and inversion does well on eil51 but poorly on kroA100, whereas RD matches or beats the best single operator on 8 problems out of 9 (Table~\ref{tab:wil}, last column) without prior tuning, only Rastrigin resisting. On Sphere and Ackley, RD also beats the uniform GA with 87\,\% and 80\,\% success against 37\,\% and 43\,\%.
+
+\subsection{When it does not help}
+On Rastrigin, the method clearly fails: RD does much worse than the uniform GA ($A_{12}=0.03$) and the gap is even worse against SBX+PM alone (4.4 against 0.01), a trap into which PM and AP also fall. The fault lies in the definition of the payoff, which measures immediate improvement, so that DE/rand/1 often beats the average and sees its share rise. SBX+PM, which better preserves diversity and helps escape Rastrigin's many local optima, pays off less right away and sees its share drop towards 10\,\%. The game does reach a Nash equilibrium, but the payoff function rewards the search poorly, and the strong sensitivity to parameters confirms this fragility.
+
+On Rosenbrock and at the end of the budget on the TSP, adaptive selection changes nothing significant and ties with the uniform GA. On these instances, having all five operators available matters more than their exact proportions.
+
+\subsection{Cost}
+\begin{figure}[H]\centering
+\includegraphics[width=.62\linewidth]{cost.pdf}
+\caption{Share of the run time spent drawing operators and updating the probabilities.}\label{fig:cost}
+\end{figure}
+
+The selection module accounts for 12 to 15\,\% of the total time in the continuous setting (against 5\,\% for uniform drawing) and about 3\,\% on the TSP (Figure~\ref{fig:cost}), but this continuous-setting percentage comes solely from the fact that our functions are computed in a few microseconds, and would become negligible on a real problem. RD is, moreover, no more expensive than PM or AP. On the TSP, the total time still rises by about 30\,\% with the adaptive methods, going from 0.8 to 1.1~s, because the operator mix changes and calls 2-opt and insertion much more, which are slower than swap; this slightly favours the adaptive methods at equal evaluations.
+
+\subsection{Limitations}
+The budget used remains modest and our TSP instances do not exceed 100 cities, so the gaps could change on larger sizes. We also did not compare with a UCB bandit, which often serves as a reference in adaptive selection, and our success thresholds depend on a few pilot runs, while an isolated $p$-value close to 5\,\% without multiple-testing correction remains fragile.
+
+\section{Conclusion}
+We modelled the choice of operators in a GA as a population game driven by the replicator dynamics, a simple mechanism that is computationally cheap and does not depend on the scale of the rewards. On 9 problems at the end of the budget, RD does not significantly outperform PM or AP, but it clearly speeds up the start on the TSP and avoids having to guess the right operator in advance. It also beats the uniform GA on Sphere and Ackley. Its main weakness comes from the immediate payoff, which reduces diversity on Rastrigin.
+
+\end{document}
